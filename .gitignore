@@ -1,0 +1,7 @@
+tests/build/*
+.editorconfig
+.vscode
+obj/*
+*.code-workspace
+LUFA/Documentation/**
+notes.md
