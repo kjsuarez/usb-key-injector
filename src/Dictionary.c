@@ -67,6 +67,18 @@ char keyDictionary(char input_char)
         return HID_KEYBOARD_SC_SPACE;
     case '\'':
         return HID_KEYBOARD_SC_APOSTROPHE_AND_QUOTE;
+    case 'W':
+        return HID_KEYBOARD_SC_UP_ARROW;
+    case 'A':
+        return HID_KEYBOARD_SC_LEFT_ARROW;
+    case 'S':
+        return HID_KEYBOARD_SC_DOWN_ARROW;
+    case 'D':
+        return HID_KEYBOARD_SC_RIGHT_ARROW;
+    case 'X':
+        return HID_KEYBOARD_SC_LEFT_GUI;
+    case 'E':
+        return HID_KEYBOARD_SC_ENTER;
 
     default:
         return HID_KEYBOARD_SC_X;

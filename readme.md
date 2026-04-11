@@ -32,17 +32,18 @@ multikey presses begin and end with a `0x7` char which is not read as a keypress
 ### char to keyboard table
  | character | key 
 | -------- | -------- |
-| `0x7`| multikey|
-| X | shift |
+| Q| multikey|
+| Z | left shift |
 | E | Enter |
 | B | SPACE |
-| Q | tab |
+| T | tab |
 | C | caps |
 | W | arrow up |
 | A | arrow left |
 | S | arrow down |
 | D | arrow right |
-| M | command |
+| X | left command |
 | O | option |
 | Z | control |
 | F | fn |
+| * | sleep |

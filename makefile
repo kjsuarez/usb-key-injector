@@ -18,7 +18,7 @@ F_CPU        = 16000000
 F_USB        = $(F_CPU)
 OPTIMIZATION = s
 TARGET       = Keyboard
-SRC          = $(TARGET).c Descriptors.c Dictionary.c $(LUFA_SRC_USB) $(LUFA_SRC_USBCLASS)
+SRC          = $(TARGET).c Descriptors.c $(wildcard src/*.c) $(LUFA_SRC_USB) $(LUFA_SRC_USBCLASS)
 LUFA_PATH    = ./LUFA
 CC_FLAGS     = -DUSE_LUFA_CONFIG_HEADER -IConfig/
 LD_FLAGS     =
@@ -26,24 +26,17 @@ TEST_PATH    = ./tests
 TEST_BUILD   = $(TEST_PATH)/build
 
 
-INPUT = "this is a test of how many key presses are lost when we don't wait to start typing"
+# INPUT = "this is a test of how many key presses are lost when we don't wait to start typing"
+INPUT = "XterminalE"
 CC_FLAGS += -DINPUT=\"$(INPUT)\"
 CC_FLAGS += -I./unity/src
+CC_FLAGS += -I./src
 
 AVRDUDE_PROGRAMMER = avr109
 AVRDUDE_PORT = /dev/ttyACM0
 
 # Default target
 all:
-
-# Tests
-.PHONY: test
-test: $(TEST_PATH)/TestDictionary
-	$(TEST_BUILD)/TestDictionary
-$(TEST_PATH)/TestDictionary: $(TEST_PATH)/TestDictionary.c
-	gcc -DTEST=TRUE $(TEST_PATH)/TestDictionary.c Dictionary.c -I. -I$(TEST_PATH) -I./unity/src unity/src/unity.c -o $(TEST_BUILD)/TestDictionary
-
-
 
 # Include LUFA-specific DMBS extension modules
 DMBS_LUFA_PATH ?= $(LUFA_PATH)/Build/LUFA
@@ -60,3 +53,17 @@ include $(DMBS_PATH)/gcc.mk
 include $(DMBS_PATH)/hid.mk
 include $(DMBS_PATH)/avrdude.mk
 include $(DMBS_PATH)/atprogram.mk
+include test.mk
+
+.PHONY: clean
+clean:
+	rm -f *.hex
+	rm -f *.elf
+	rm -f *.map
+	rm -f *.sym
+	rm -f *.lss
+	rm -f *.eep
+	rm -f *.bin
+	$(CLEANUP) $(PATHO)*.o
+	$(CLEANUP) $(PATHB)*.$(TARGET_EXTENSION)
+	$(CLEANUP) $(PATHR)*.txt

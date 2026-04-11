@@ -35,7 +35,7 @@
  */
 
 #include "Keyboard.h"
-#include "Dictionary.h"
+#include "Injector.h"
 #include <string.h>
 
 /** Buffer to hold the previously generated Keyboard HID report, for comparison purposes inside the HID class driver. */
@@ -63,147 +63,19 @@ USB_ClassInfo_HID_Device_t Keyboard_HID_Interface =
 
 
 // Kevin Zone
-// char keyDictionary(char input_char);
-void muliKeyPress();
-
-// #define INPUT "this is a test of how many key presses are lost when we don't wait to start typing"
-	uint8_t keys[6] = { 0 };
-int input_index = 0;
-char input_char = 0;
-uint8_t counter = 0;
-uint8_t last_char = 0;
-bool pull_next_key = false;
-bool toggle = false;
-bool connected = false;
-bool configured = false;
-bool host_reported = false;
-bool control_requested = false;
-bool frame_start = false;
-bool ready = false;
-
-void muliKeyPress()
-{
-	memset(keys, 0, sizeof(keys));
-	uint8_t i = 0;
-	while (INPUT[input_index] != 0x7 && input_index < strlen(INPUT)){
-		keys[i] = keyDictionary(INPUT[input_index]);
-		i += 1;
-		input_index += 1;
-	}
-	input_index += 1;
-}
-
-void inputToKeys(int index){
-	memset(keys, 0, sizeof(keys));
-	if (input_index < strlen(INPUT)){
-		input_char = INPUT[index];
-		if (input_char == 0x7){
-			input_index += 1;
-			muliKeyPress();
-			last_char = 0x7;
-		} else {
-			if (INPUT[index] == last_char || last_char == 0x7){
-				keys[0] = 0;
-				last_char = 0;
-				return;
-			} else {
-				keys[0] = keyDictionary(INPUT[index]);
-				input_index += 1;
-				last_char = INPUT[index];
-			}
-		}
-	} else {
-		// input_index = 0;
-	}
-}
-
-// char keyDictionary(char input_char){
-// 	switch (input_char)
-// 	{
-// 	case 'a':
-// 		return HID_KEYBOARD_SC_A;
-// 		break;
-// 	case 'b':
-// 		return HID_KEYBOARD_SC_B;
-// 		break;
-// 	case 'c':
-// 		return HID_KEYBOARD_SC_C;
-// 		break;
-// 	case 'd':
-// 		return HID_KEYBOARD_SC_D;
-// 		break;
-// 	case 'e':
-// 		return HID_KEYBOARD_SC_E;
-// 		break;
-// 	case 'f':
-// 		return HID_KEYBOARD_SC_F;
-// 		break;
-// 	case 'g':
-// 		return HID_KEYBOARD_SC_G;
-// 		break;
-// 	case 'h':
-// 		return HID_KEYBOARD_SC_H;
-// 		break;
-// 	case 'i':
-// 		return HID_KEYBOARD_SC_I;
-// 		break;
-// 	case 'j':
-// 		return HID_KEYBOARD_SC_J;
-// 		break;
-// 	case 'k':
-// 		return HID_KEYBOARD_SC_K;
-// 		break;
-// 	case 'l':
-// 		return HID_KEYBOARD_SC_L;
-// 		break;
-// 	case 'm':
-// 		return HID_KEYBOARD_SC_M;
-// 		break;
-// 	case 'n':
-// 		return HID_KEYBOARD_SC_N;
-// 		break;
-// 	case 'o':
-// 		return HID_KEYBOARD_SC_O;
-// 		break;
-// 	case 'p':
-// 		return HID_KEYBOARD_SC_P;
-// 		break;
-// 	case 'q':
-// 		return HID_KEYBOARD_SC_Q;
-// 		break;
-// 	case 'r':
-// 		return HID_KEYBOARD_SC_R;
-// 		break;
-// 	case 's':
-// 		return HID_KEYBOARD_SC_S;
-// 		break;
-// 	case 't':
-// 		return HID_KEYBOARD_SC_T;
-// 		break;
-// 	case 'u':
-// 		return HID_KEYBOARD_SC_U;
-// 		break;
-// 	case 'v':
-// 		return HID_KEYBOARD_SC_V;
-// 		break;
-// 	case 'w':
-// 		return HID_KEYBOARD_SC_W;
-// 		break;
-// 	case 'x':
-// 		return HID_KEYBOARD_SC_X;
-// 		break;
-// 	case 'y':
-// 		return HID_KEYBOARD_SC_Y;
-// 		break;
-// 	case 'z':
-// 		return HID_KEYBOARD_SC_Z;
-// 		break;
-
-// 	default:
-// 		return HID_KEYBOARD_SC_X;
-// 		break;
-// 	}	
-// }
+extern bool pull_next_key = false;
+extern bool toggle = false;
+extern bool connected = false;
+extern bool configured = false;
+extern bool host_reported = false;
+extern bool control_requested = false;
+extern bool frame_start = false;
+extern bool ready = false;
+InputState state = {
+	input : INPUT,
+	index : 0,
+	last_char : 0
+};
 
 // End Kevin Zone
 
@@ -226,7 +98,7 @@ void inputToKeys(int index){
 		}
 		
 		if (ready && pull_next_key){
-			inputToKeys(input_index);
+			inputToKeys(&state);
 			pull_next_key = false;
 		}
 
@@ -337,7 +209,7 @@ bool CALLBACK_HID_Device_CreateHIDReport(USB_ClassInfo_HID_Device_t* const HIDIn
 	// }
 
 	for (size_t i = 0; i < 6; i++){
-		KeyboardReport->KeyCode[i] = keys[i];
+		KeyboardReport->KeyCode[i] = state.keys[i];
 	}
 	// if (!ready)
 	// {
